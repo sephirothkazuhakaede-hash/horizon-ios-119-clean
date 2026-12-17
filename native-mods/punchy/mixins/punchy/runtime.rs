@@ -1271,7 +1271,7 @@ pub(super) fn tick(game: &mut Game<'_>) {
         let changed=game.swings_started!=s.previous_swings;
         s.previous_swings=game.swings_started;
         let mining_attempt=std::mem::take(&mut s.mining_attempt);
-        input.attack=(changed && attack_down && !input.mining && !mining_attempt).then_some(hand(game.swing.attack_hand()));
+        input.attack=(changed && !input.mining && !mining_attempt).then_some(hand(game.swing.attack_hand()));
         input.mining_trigger=mining_attempt || changed && input.mining;
         let use_hand=hand(using.unwrap_or(Hand::Main));
         let input_driven=s.tuning.as_ref().and_then(|t|t.animation(&s.last_items[use_hand.index()],"useItem",s.main_left!=(use_hand==action::Hand::Off))).is_some_and(|e|e.trigger_on_input);

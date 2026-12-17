@@ -293,6 +293,13 @@ pub(super) fn render(
         {
             m = to_world * legacy;
         }
+
+        if !game.own_invisible() {
+            let arm = to_world * crate::game::punchy::arm_pose(left, inverse_height, attack);
+            runs.push((out.len() as u32, 0));
+            game.first_person_arm(left, arm, packed, a, &mut out);
+        }
+
         // Keep the arm pose and vanilla display transform intact; scale only the held model at
         // its own origin. This also covers custom item models and both hands.
         m *= glam::Mat4::from_scale(glam::Vec3::splat(

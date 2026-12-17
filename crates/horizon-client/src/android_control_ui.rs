@@ -4765,12 +4765,12 @@ fn clamp_editor_custom_selection(
 
 fn shape_name(shape: u8) -> &'static str {
     match shape {
-        1 => "Vuông",
-        2 => "Tròn / viên thuốc",
-        3 => "Bát giác",
-        4 => "Hình thoi",
-        5 => "Lục giác",
-        _ => "Bo góc",
+        1 => "Square",
+        2 => "Circle / Pill",
+        3 => "Octagon",
+        4 => "Diamond",
+        5 => "Hexagon",
+        _ => "Rounded",
     }
 }
 
@@ -5139,7 +5139,7 @@ pub fn draw_hud_editor(
                 zy + 8.0,
                 accent,
                 &format!(
-                    "Joystick Vùng chạm: {}",
+                    "Joystick touch area: {}",
                     tc.settings.joystick_style.move_area.label()
                 ),
             );
@@ -5148,7 +5148,7 @@ pub fn draw_hud_editor(
 
     let _ = (gui_to_dp, muted_c, profile_name);
 
-    // 3. Draw Có sẵn Controls (MCPE Style or GoyControl Joystick)
+    // 3. Draw Available Controls (MCPE Style or GoyControl Joystick)
     let mut selected_rect_and_title: Option<([f32; 4], String)> = None;
     for c in Control::ALL {
         if !hud_editor_lists(tc, ed, c) {
@@ -5316,7 +5316,7 @@ pub fn draw_hud_editor(
             ui.rounded(hx, hy, hw, hh, 3.0, accent);
             ui.border(hx, hy, hw, hh, 3.0, accent_fg);
         }
-        let tag = format!("{sel_name} (Kéo góc hoặc cạnh để đổi kích thước)");
+        let tag = format!("{sel_name} (Drag a corner or edge to resize)");
         let tw = (ui.measure(Face::SemiBold, 9.5, &tag) + 12.0).min(w - 16.0);
         let tx = (rx + (rw - tw) * 0.5).clamp(8.0, (w - tw - 8.0).max(8.0));
         let ty = if ry > 24.0 {
@@ -5377,14 +5377,14 @@ pub fn draw_hud_editor(
         let items: [(Option<Icon>, &str, f32, bool, bool); 5] = [
             (Some(Icon::Undo), "", 42.0, !ed.undo_stack.is_empty(), false),
             (Some(Icon::Redo), "", 42.0, !ed.redo_stack.is_empty(), false),
-            (Some(Icon::Gear), "Chỉnh", 72.0, true, ed.props_open),
-            (Some(Icon::Plus), "Thêm", 64.0, true, false),
-            (Some(Icon::Check), "Lưu", 68.0, true, true),
+            (Some(Icon::Gear), "Edit", 72.0, true, ed.props_open),
+            (Some(Icon::Plus), "Add", 64.0, true, false),
+            (Some(Icon::Check), "Save", 68.0, true, true),
         ];
         let mut ix = pod_x + 50.0;
         for (ic, lbl, iw, enabled, hi) in items {
             let r = [ix, pod_y + 5.0, iw, 38.0];
-            let bg = if lbl == "Lưu" {
+            let bg = if lbl == "Save" {
                 accent
             } else if hi {
                 accent_soft
@@ -5398,13 +5398,13 @@ pub fn draw_hud_editor(
                 r[2],
                 r[3],
                 19.0,
-                if hi || lbl == "Lưu" {
+                if hi || lbl == "Save" {
                     accent
                 } else {
                     border_c
                 },
             );
-            let fg = if lbl == "Lưu" {
+            let fg = if lbl == "Save" {
                 accent_fg
             } else if !enabled {
                 color::hex(0x5E5875, 200)
@@ -5483,7 +5483,7 @@ pub fn draw_hud_editor(
         let save_r = [dx + 18.0, by, bw, 36.0];
         let back_r = [dx + 26.0 + bw, by, bw, 36.0];
         ui.rounded(save_r[0], save_r[1], save_r[2], save_r[3], 10.0, accent);
-        ui.centered_fit(Face::SemiBold, 11.5, save_r, accent_fg, "Lưu");
+        ui.centered_fit(Face::SemiBold, 11.5, save_r, accent_fg, "Save");
         ui.rounded(back_r[0], back_r[1], back_r[2], back_r[3], 10.0, bg_hi);
         ui.border(back_r[0], back_r[1], back_r[2], back_r[3], 10.0, danger_c);
         ui.centered_fit(Face::SemiBold, 11.5, back_r, danger_c, "Back");
@@ -5533,8 +5533,8 @@ pub fn draw_hud_editor(
         let is_mcpe_mode = tc.settings.control_style == ControlStyle::Mcpe;
         let (header_txt, sub_txt) = if is_joystick {
             (
-                "Cài đặt cần điều khiển".to_owned(),
-                "Chỉnh núm cần, vòng đế, vùng cảm ứng và cách hiển thị",
+                "Joystick Settings".to_owned(),
+                "Configure the stick, base ring, touch area, and visibility",
             )
         } else if let Some(idx) = ed.selected_custom {
             let lbl = tc
@@ -5542,27 +5542,27 @@ pub fn draw_hud_editor(
                 .custom_buttons
                 .get(idx)
                 .map(|b| b.label())
-                .unwrap_or_else(|| "Nút".into());
+                .unwrap_or_else(|| "Button".into());
             if is_mcpe_mode {
                 (
-                    format!("Nút MCPE tùy chỉnh — {lbl}"),
-                    "Gán phím hoặc nút chuột, chỉnh biểu tượng và hình dạng",
+                    format!("Custom MCPE Button — {lbl}"),
+                    "Assign a keyboard or mouse input, and customize the icon and shape",
                 )
             } else {
                 (
-                    format!("Nút GoyControl — {lbl}"),
-                    "Chỉnh kiểu nút, biểu tượng, hình dạng, viền và thao tác",
+                    format!("GoyControl Button — {lbl}"),
+                    "Customize button style, icon, shape, border, and actions",
                 )
             }
         } else if let Some(c) = ed.selected {
             (
-                format!("Nút MCPE — {}", c.name()),
-                "Chỉnh kiểu nút, biểu tượng, độ đục, hình dạng, viền và cách hiển thị",
+                format!("MCPE Button — {}", c.name()),
+                "Customize button style, icon, opacity, shape, border, and visibility",
             )
         } else {
             (
-                "Thuộc tính nút".to_owned(),
-                "Chỉnh giao diện và cách hoạt động của nút",
+                "Button Properties".to_owned(),
+                "Customize button appearance and behavior",
             )
         };
         let cur_pl = if let Some(idx) = ed.selected_custom {
@@ -5579,7 +5579,7 @@ pub fn draw_hud_editor(
             cur_pl.size * 100.0,
         );
 
-        // Top Header Bar: [X] Close Button + Circular Double-Ring Preview Badge + Title/Sub + Telemetry Pill + [⛶] Center Snap + Cyan [Xong]
+        // Top Header Bar: [X] Close Button + Circular Double-Ring Preview Badge + Title/Sub + Telemetry Pill + [⛶] Center Snap + Cyan [Done]
         let x_btn = [dx + 12.0, dy + 9.0, 26.0, 26.0];
         ui.rounded(x_btn[0], x_btn[1], x_btn[2], x_btn[3], 8.0, st_card);
         ui.border(x_btn[0], x_btn[1], x_btn[2], x_btn[3], 8.0, st_border);
@@ -5633,7 +5633,7 @@ pub fn draw_hud_editor(
             sub_txt,
         );
 
-        // Telemetry Pill + Center-Snap [⛶] Button + Cyan [Xong] Button
+        // Telemetry Pill + Center-Snap [⛶] Button + Cyan [Done] Button
         let pill_w = 132.0;
         let pill_r = [dx + dw - 244.0, dy + 9.0, pill_w, 26.0];
         ui.rounded(pill_r[0], pill_r[1], pill_r[2], pill_r[3], 13.0, st_inner);
@@ -5655,7 +5655,7 @@ pub fn draw_hud_editor(
         ui.rounded(
             close_r[0], close_r[1], close_r[2], close_r[3], 13.0, st_cyan,
         );
-        ui.centered_fit(Face::SemiBold, 10.2, close_r, st_cyan_fg, "Xong");
+        ui.centered_fit(Face::SemiBold, 10.2, close_r, st_cyan_fg, "Done");
 
         // Full-Width M3 Workspace Area (single clean top segmented tab bar, no duplicate left rail)
         let wx = dx + 14.0;
@@ -5667,12 +5667,12 @@ pub fn draw_hud_editor(
         ui.rounded(wx, tab_y - 2.0, ww, 28.0, 14.0, st_inner);
         ui.border(wx, tab_y - 2.0, ww, 28.0, 14.0, st_border);
         let tab_labels = if is_joystick {
-            ["1. Núm cần", "2. Đế cần", "3. Vùng chạm và hiển thị"]
+            ["1. Joystick", "2. Joystick Base", "3. Touch & Visibility"]
         } else {
             [
-                "1. Kiểu và màu sắc",
-                "2. Hình dạng và viền",
-                "3. Thao tác và hiển thị",
+                "1. Style & Color",
+                "2. Shape & Border",
+                "3. Actions & Visibility",
             ]
         };
         for (ti, t_lbl) in tab_labels.into_iter().enumerate() {
@@ -5713,7 +5713,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "KÍCH THƯỚC VÀ VIỀN NÚM CẦN",
+                        "JOYSTICK SIZE & BORDER",
                     );
                     let st_pill_w = 216.0f32.min(ww * 0.46);
                     let st_pill_r = [wx + ww - st_pill_w - 12.0, body_y - 2.0, st_pill_w, 24.0];
@@ -5734,13 +5734,13 @@ pub fn draw_hud_editor(
                         st_cyan,
                     );
                     let st_lbl = if p_move.basic {
-                        "Kiểu: Cơ bản"
+                        "Style: Basic"
                     } else if tc.settings.control_style == ControlStyle::GoyControl
                         || p_move.use_goy_style
                     {
-                        "Kiểu: Tùy chỉnh GoyControl"
+                        "Style: Custom GoyControl"
                     } else {
-                        "Kiểu: Mặc định MCPE"
+                        "Style: Default MCPE"
                     };
                     ui.centered_fit(Face::SemiBold, 8.8, st_pill_r, st_cyan, st_lbl);
 
@@ -5749,15 +5749,15 @@ pub fn draw_hud_editor(
                     let card_h = 74.0;
                     for (i, (txt, frac)) in [
                         (
-                            format!("Cỡ núm cần|{:.0}%", js.stick_size * 100.0),
+                            format!("Joystick size|{:.0}%", js.stick_size * 100.0),
                             (js.stick_size - 0.20) / 0.65,
                         ),
                         (
-                            format!("Độ đục núm cần|{:.0}%", js.stick_opacity * 100.0),
+                            format!("Joystick opacity|{:.0}%", js.stick_opacity * 100.0),
                             js.stick_opacity,
                         ),
                         (
-                            format!("Độ dày viền núm|{:.1}dp", js.stick_stroke),
+                            format!("Joystick border width|{:.1}dp", js.stick_stroke),
                             js.stick_stroke / 8.0,
                         ),
                     ]
@@ -5818,7 +5818,7 @@ pub fn draw_hud_editor(
                         js.stick_stroke_color,
                     );
 
-                    // Bottom Swatch Card ("MÀU NÚM CẦN" + Circular Swatches + Right Cycle Stroke Button)
+                    // Bottom Swatch Card ("JOYSTICK COLOR" + Circular Swatches + Right Cycle Stroke Button)
                     let sw_y = cards_y + card_h + 8.0;
                     let sw_card_h = (box_y + box_h - sw_y - 10.0).clamp(48.0, 62.0);
                     ui.rounded(wx + 12.0, sw_y, ww - 24.0, sw_card_h, 12.0, st_card);
@@ -5829,7 +5829,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "MÀU NÚM CẦN",
+                        "JOYSTICK COLOR",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -5869,7 +5869,7 @@ pub fn draw_hud_editor(
                         8.8,
                         act_r,
                         st_text,
-                        "● Cycle Độ dày viền núm Col",
+                        "● Cycle Joystick Border Width Color",
                     );
                 }
                 1 => {
@@ -5880,7 +5880,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "ĐẾ CẦN VÀ CHẾ ĐỘ ĐIỀU KHIỂN",
+                        "JOYSTICK BASE & CONTROL MODE",
                     );
                     let mode_pill_w = 186.0f32.min(ww * 0.42);
                     let mode_pill_r = [
@@ -5906,9 +5906,9 @@ pub fn draw_hud_editor(
                         st_cyan,
                     );
                     let mode_txt = if tc.settings.mode == crate::android_controls::Mode::Dpad {
-                        "Chế độ: Phím hướng"
+                        "Mode: Directional Keys"
                     } else {
-                        "Chế độ: Cần điều khiển"
+                        "Mode: Joystick"
                     };
                     ui.centered_fit(Face::SemiBold, 8.8, mode_pill_r, st_cyan, mode_txt);
 
@@ -5916,15 +5916,15 @@ pub fn draw_hud_editor(
                     let card_h = 74.0;
                     for (i, (txt, frac)) in [
                         (
-                            format!("Độ đục của đế|{:.0}%", js.base_opacity * 100.0),
+                            format!("Base opacity|{:.0}%", js.base_opacity * 100.0),
                             js.base_opacity,
                         ),
                         (
-                            format!("Độ dày viền đế|{:.1}dp", js.base_stroke),
+                            format!("Base opacity|{:.1}dp", js.base_stroke),
                             js.base_stroke / 8.0,
                         ),
                         (
-                            format!("Độ bo góc đế|{:.0}", js.base_roundness),
+                            format!("Base corner radius|{:.0}", js.base_roundness),
                             js.base_roundness / 50.0,
                         ),
                     ]
@@ -5981,7 +5981,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "MÀU ĐẾ CẦN",
+                        "JOYSTICK BASE COLOR",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -6021,7 +6021,7 @@ pub fn draw_hud_editor(
                         8.8,
                         act_r,
                         st_text,
-                        "● Cycle Độ dày viền đế Col",
+                        "● Cycle Base Border Width Color",
                     );
                 }
                 _ => {
@@ -6032,11 +6032,11 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "VÙNG CẢM ỨNG VÀ CÁCH HIỂN THỊ",
+                        "TOUCH AREA & VISIBILITY",
                     );
                     let area_y = body_y + 26.0;
                     let hw = (ww - 24.0 - 8.0) * 0.5;
-                    let area_txt = format!("Vùng chạm: {}", js.move_area.label());
+                    let area_txt = format!("Touch area: {}", js.move_area.label());
                     ui.rounded(wx + 12.0, area_y, hw, 38.0, 11.0, st_card);
                     ui.border(wx + 12.0, area_y, hw, 38.0, 11.0, st_cyan);
                     ui.centered_fit(
@@ -6046,7 +6046,7 @@ pub fn draw_hud_editor(
                         st_text,
                         &area_txt,
                     );
-                    let sz_txt = format!("Kích thước cần|{:.0}%", p_move.size * 100.0);
+                    let sz_txt = format!("Joystick size|{:.0}%", p_move.size * 100.0);
                     let sz_x = wx + 12.0 + hw + 8.0;
                     draw_m3_stepper_cell(
                         &mut ui,
@@ -6124,7 +6124,7 @@ pub fn draw_hud_editor(
                         y6 + 8.0,
                         18.0,
                         p_move.visible_in_menu,
-                        "Kho đồ và menu",
+                        "Inventory & Menus",
                     );
 
                     let pv_x = wx + 12.0 + (third + 4.0) * 2.0;
@@ -6135,7 +6135,7 @@ pub fn draw_hud_editor(
                         9.5,
                         [pv_x + 4.0, y6, third - 8.0, 34.0],
                         st_cyan,
-                        "Hiện/ẩn mọi nút",
+                        "Show/Hide All Buttons",
                     );
                 }
             }
@@ -6164,13 +6164,13 @@ pub fn draw_hud_editor(
 
             match ed.props_tab {
                 0 => {
-                    // Button Tab 0: Studio Style Header + 3 Cards (Transparency, Hint Text, Biểu tượng) + Right Live Preview + Bottom Color Swatch Bar
+                    // Button Tab 0: Studio Style Header + 3 Cards (Transparency, Hint Text, Icon) + Right Live Preview + Bottom Color Swatch Bar
                     let is_goy = tc.settings.control_style == ControlStyle::GoyControl || p.use_goy_style;
                     let st_pill_w = (ww - 40.) / 3.;
                     if ed.selected_custom.is_some() {
-                        let role = match p.drawer { 1 => "Ngăn kéo: Nút mở", 2 => "Ngăn kéo: Nút con", _ => "Ngăn kéo: Tắt" };
+                        let role = match p.drawer { 1 => "Drawer: Open Button", 2 => "Drawer: Child Button", _ => "Drawer: Off" };
                         let effect = match tc.settings.key_drawer_motion {
-                            0 => "Mở: Trượt", 1 => "Mở: Hiện dần", 2 => "Mở: Bật ra", _ => "Mở: Không hiệu ứng",
+                            0 => "Open: Slide", 1 => "Open: Fade In", 2 => "Open: Pop Out", _ => "Open: No Animation",
                         };
                         for (i, label) in [role,effect].into_iter().enumerate() {
                             let x = wx + 12. + i as f32 * (st_pill_w + 8.);
@@ -6179,7 +6179,7 @@ pub fn draw_hud_editor(
                             ui.centered_fit(Face::SemiBold, 9.5, [x,body_y-2.,st_pill_w,24.], st_cyan,label);
                         }
                     } else {
-                        ui.text(Face::SemiBold,9.6,wx+12.,body_y+3.,st_text,"KIỂU NÚT VÀ ĐỘ ĐỤC");
+                        ui.text(Face::SemiBold,9.6,wx+12.,body_y+3.,st_text,"BUTTON STYLE & OPACITY");
                     }
                     let st_pill_r = [wx + ww - st_pill_w - 12.0, body_y - 2.0, st_pill_w, 24.0];
                     ui.rounded(
@@ -6198,10 +6198,10 @@ pub fn draw_hud_editor(
                         12.0,
                         st_cyan,
                     );
-                    let st_lbl = if p.basic { "Kiểu: Cơ bản" } else if is_goy {
-                        "Kiểu: Tĩnh (GoyControl)"
+                    let st_lbl = if p.basic { "Style: Basic" } else if is_goy {
+                        "Style: Static (GoyControl)"
                     } else {
-                        "Kiểu: Mặc định (MCPE)"
+                        "Style: Default (MCPE)"
                     };
                     ui.centered_fit(Face::SemiBold, 8.8, st_pill_r, st_cyan, st_lbl);
 
@@ -6211,7 +6211,7 @@ pub fn draw_hud_editor(
                     draw_m3_stepper_cell(
                         &mut ui,
                         [wx + 12.0, cards_y, cw3, card_h],
-                        &format!("Độ đục|{:.0}%", p.opacity * 100.0),
+                        &format!("Opacity|{:.0}%", p.opacity * 100.0),
                         p.opacity,
                         st_cyan,
                         st_cyan_soft,
@@ -6222,7 +6222,7 @@ pub fn draw_hud_editor(
                     draw_m3_selector_cell(
                         &mut ui,
                         [wx + 12.0 + (cw3 + 8.0), cards_y, cw3, card_h],
-                        "Biểu tượng",
+                        "Icon",
                         icon_lbl,
                         st_cyan,
                         st_cyan_soft,
@@ -6233,7 +6233,7 @@ pub fn draw_hud_editor(
                     draw_m3_selector_cell(
                         &mut ui,
                         [wx + 12.0 + (cw3 + 8.0) * 2.0, cards_y, cw3, card_h],
-                        "Nhãn gợi ý",
+                        "Hint Label",
                         &cur_hint,
                         st_cyan,
                         st_cyan_soft,
@@ -6281,7 +6281,7 @@ pub fn draw_hud_editor(
                         st_text,
                     );
 
-                    // Bottom Swatch Card ("MÀU NÚT" + Circular Swatches + onClick/onToggle Cycle Pills)
+                    // Bottom Swatch Card ("BUTTON COLOR" + Circular Swatches + onClick/onToggle Cycle Pills)
                     let sw_y = cards_y + card_h + 8.0;
                     let sw_card_h = (box_y + box_h - sw_y - 10.0).clamp(48.0, 62.0);
                     ui.rounded(wx + 12.0, sw_y, ww - 24.0, sw_card_h, 12.0, st_card);
@@ -6292,7 +6292,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "MÀU NÚT",
+                        "BUTTON COLOR",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -6332,7 +6332,7 @@ pub fn draw_hud_editor(
                         1.3,
                         p.on_click_stroke_color,
                     );
-                    ui.centered_fit(Face::SemiBold, 8.2, clk_r, st_text, "Màu khi nhấn");
+                    ui.centered_fit(Face::SemiBold, 8.2, clk_r, st_text, "Pressed Color");
                     ui.rounded(
                         tog_r[0],
                         tog_r[1],
@@ -6350,7 +6350,7 @@ pub fn draw_hud_editor(
                         1.3,
                         p.on_toggle_stroke_color,
                     );
-                    ui.centered_fit(Face::SemiBold, 8.2, tog_r, st_text, "Màu khi bật");
+                    ui.centered_fit(Face::SemiBold, 8.2, tog_r, st_text, "Active Color");
                 }
                 1 => {
                     // Button Tab 1: Shape, Stroke, Roundness & Aspect Ratios + Live Preview + Stroke Color Swatches
@@ -6360,7 +6360,7 @@ pub fn draw_hud_editor(
                         wx + 12.0,
                         body_y + 3.0,
                         st_text,
-                        "HÌNH DẠNG, ĐƯỜNG VIỀN VÀ TỶ LỆ",
+                        "SHAPE, BORDER & PROPORTIONS",
                     );
                     let sh_pill_w = 192.0f32.min(ww * 0.44);
                     let sh_pill_r = [wx + ww - sh_pill_w - 12.0, body_y - 2.0, sh_pill_w, 24.0];
@@ -6385,19 +6385,19 @@ pub fn draw_hud_editor(
                         8.8,
                         sh_pill_r,
                         st_cyan,
-                        &format!("Hình dạng: {}", shape_name(p.shape)),
+                        &format!("Shape: {}", shape_name(p.shape)),
                     );
 
                     let cards_y = body_y + 28.0;
                     let card_h = 35.0;
                     for (i, (txt, frac)) in [
                         (
-                            format!("Độ dày viền|{:.1}dp", p.stroke_size),
+                            format!("Border width|{:.1}dp", p.stroke_size),
                             p.stroke_size / 8.0,
                         ),
-                        (format!("Độ bo góc|{:.0}", p.roundness), p.roundness / 50.0),
+                        (format!("Corner radius|{:.0}", p.roundness), p.roundness / 50.0),
                         (
-                            format!("Bóng đổ|{:.1}dp", p.shadow_size),
+                            format!("Shadow|{:.1}dp", p.shadow_size),
                             p.shadow_size / 12.0,
                         ),
                     ]
@@ -6420,7 +6420,7 @@ pub fn draw_hud_editor(
                     let row2_y = cards_y + 39.0;
                     for (i, (txt, frac)) in [
                         (
-                            format!("Kích thước|{:.0}%", p.size * 100.0),
+                            format!("Size|{:.0}%", p.size * 100.0),
                             (p.size - 0.05) / 0.39,
                         ),
                         (
@@ -6499,7 +6499,7 @@ pub fn draw_hud_editor(
                         wx + 22.0,
                         sw_y + 6.0,
                         st_muted,
-                        "MÀU VIỀN",
+                        "BORDER COLOR",
                     );
                     let sw_d = 20.0;
                     let sw_row_y = sw_y + sw_card_h - sw_d - 7.0;
@@ -6526,7 +6526,7 @@ pub fn draw_hud_editor(
                     ];
                     ui.rounded(act_r[0], act_r[1], act_r[2], act_r[3], 10.0, st_inner);
                     ui.stroke_rounded(act_r[0], act_r[1], act_r[2], act_r[3], 10.0, 1.5, st_cyan);
-                    ui.centered_fit(Face::SemiBold, 8.8, act_r, st_text, "Khôi phục hình dạng và cỡ");
+                    ui.centered_fit(Face::SemiBold, 8.8, act_r, st_text, "Reset Shape & Size");
                 }
                 _ => {
                     // Button Tab 2: Events, Behavior Toggles & Visibility Checkboxes
@@ -6540,24 +6540,24 @@ pub fn draw_hud_editor(
                         let is_ms = CustomButton::is_mouse_binding(cur_tok);
                         let kb_lbl = if is_kb {
                             format!(
-                                "Đã gán: {}",
+                                "Assigned: {}",
                                 crate::android_controls::custom::friendly_token_name(cur_tok)
                             )
                         } else {
-                            "Chưa gán".to_owned()
+                            "Unassigned".to_owned()
                         };
                         let ms_lbl = if is_ms {
                             format!(
-                                "Đã gán: {}",
+                                "Assigned: {}",
                                 crate::android_controls::custom::friendly_token_name(cur_tok)
                             )
                         } else {
-                            "Chưa gán".to_owned()
+                            "Unassigned".to_owned()
                         };
                         let half_w = (ww - 24.0 - 8.0) * 0.5;
                         for (ci, (title, status, active)) in [
-                            ("GÁN PHÍM BÀN PHÍM", kb_lbl.as_str(), is_kb),
-                            ("GÁN NÚT CHUỘT HOẶC THAO TÁC", ms_lbl.as_str(), is_ms),
+                            ("ASSIGN KEYBOARD INPUT", kb_lbl.as_str(), is_kb),
+                            ("ASSIGN MOUSE BUTTON OR ACTION", ms_lbl.as_str(), is_ms),
                         ]
                         .into_iter()
                         .enumerate()
@@ -6607,17 +6607,17 @@ pub fn draw_hud_editor(
                                             b.event_slot(slot),
                                         )
                                     })
-                                    .unwrap_or_else(|| "Chưa gán".into())
+                                    .unwrap_or_else(|| "Unassigned".into())
                             } else if let Some(c) = ed.selected {
                                 if slot == 0 {
                                     c.name().to_owned()
                                 } else {
-                                    "Có sẵn".to_owned()
+                                    "Available".to_owned()
                                 }
                             } else {
-                                "Chưa gán".into()
+                                "Unassigned".into()
                             };
-                            let has_binding = tok_name != "Chưa gán" && tok_name != "None";
+                            let has_binding = tok_name != "Unassigned" && tok_name != "None";
                             ui.rounded(
                                 ex,
                                 body_y,
@@ -6639,7 +6639,7 @@ pub fn draw_hud_editor(
                                 8.8,
                                 [ex + 4.0, body_y + 4.0, ew - 8.0, 16.0],
                                 if has_binding { st_cyan } else { st_muted },
-                                &format!("THAO TÁC SỐ {}", slot + 1),
+                                &format!("ACTION {}", slot + 1),
                             );
                             ui.centered_fit(
                                 Face::SemiBold,
@@ -6661,18 +6661,18 @@ pub fn draw_hud_editor(
                     for (i, (lbl, on, danger)) in [
                         (
                             if p.passthrough {
-                                "Chạm xuyên: Bật"
+                                "Pass Through: On"
                             } else {
-                                "Chạm xuyên: Tắt"
+                                "Pass Through: Off"
                             },
                             p.passthrough,
                             false,
                         ),
                         (
                             if p.toggleable {
-                                "Nhấn để bật/tắt"
+                                "Tap to Toggle"
                             } else {
-                                "Nhấn giữ"
+                                "Hold to Press"
                             },
                             p.toggleable,
                             false,
@@ -6688,11 +6688,11 @@ pub fn draw_hud_editor(
                         ),
                         (
                             if ed.selected_custom.is_some() {
-                                "Xóa nút"
+                                "Delete Button"
                             } else if is_vis {
-                                "Hiện nút"
+                                "Hiện Button"
                             } else {
-                                "Ẩn nút"
+                                "Hide Button"
                             },
                             is_vis,
                             ed.selected_custom.is_some(),
@@ -6809,7 +6809,7 @@ pub fn draw_hud_editor(
                         vy + 5.0,
                         18.0,
                         p.visible_in_menu,
-                        "Kho đồ và menu",
+                        "Inventory & Menus",
                     );
 
                     let pv_x = wx + 12.0 + (third + 4.0) * 2.0;
@@ -6820,7 +6820,7 @@ pub fn draw_hud_editor(
                         9.2,
                         [pv_x + 4.0, vy, third - 8.0, 28.0],
                         st_cyan,
-                        "Hiện/ẩn mọi nút",
+                        "Show/Hide All Buttons",
                     );
                 }
             }
@@ -7241,8 +7241,8 @@ fn apply_props_slider(
     use crate::android_controls::Control;
     let t = t.clamp(0.0, 1.0);
     let is_joystick = ed.selected == Some(Control::Move) && ed.selected_custom.is_none();
-    let mode_idx = tc.settings.mode.index();
-    if is_joystick {
+let mode_idx = tc.settings.mode.index();
+	if is_joystick {
         let slot = tc.settings.slot(Control::Move);
         match (tab, index) {
             (0, 0) => tc.settings.joystick_style.stick_size = (0.20 + t * 0.65).clamp(0.20, 0.85),
@@ -8054,7 +8054,7 @@ pub fn touch_hud_editor(
                             tc.settings.toggle_all_menus();
                             let _ = tc.settings.save();
                             ed.status_msg =
-                                Some("Đã đổi hiển thị toàn bộ nút trong kho đồ và menu.".into());
+                                Some("Đã đổi hiển thị toàn bộ Button trong Inventory & Menus.".into());
                             tc.clicked = true;
                             return false;
                         }
@@ -8419,7 +8419,7 @@ pub fn touch_hud_editor(
                         push_undo_snapshot(&mut ed, &tc.settings);
                         tc.settings.toggle_all_menus();
                         let _ = tc.settings.save();
-                        ed.status_msg = Some("Đã đổi hiển thị toàn bộ nút trong kho đồ và menu.".into());
+                        ed.status_msg = Some("Đã đổi hiển thị toàn bộ Button trong Inventory & Menus.".into());
                         tc.clicked = true;
                         return false;
                     }
