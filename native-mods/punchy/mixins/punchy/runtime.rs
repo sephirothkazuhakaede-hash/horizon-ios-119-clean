@@ -2821,6 +2821,88 @@ pub(super) fn authored(left: bool) -> bool {
     punchy_engine::horizon_pose::authored(left).is_some()
 }
 
+pub(super) fn inspect_prop_pose(game: &Game<'_>) -> Option<(&'static str, Mat4)> {
+    STATE.with(|cell| {
+        let s = cell.borrow();
+        let p = s.active.as_ref()?;
+
+        if !s.enabled || p.clip.name != "new_inspect_pickaxe_right" {
+            return None;
+        }
+
+        let time = p.time_at(s.render_alpha);
+
+        let item_id = if time >= 12.0 {
+            return None;
+        } else if time >= 7.4167 {
+            "minecraft:diamond"
+        } else if time >= 0.7083 {
+            "minecraft:diamond_ore"
+        } else {
+            return None;
+        };
+
+        let source = s.source.as_ref()?;
+        let tuning = s.tuning.as_ref()?;
+        let skeleton = punchy_engine::skeleton::Skeleton::new(&source.bones).ok()?;
+
+        let left = true;
+        let arm_settings: Vec<f32> = ARM_SETTINGS
+            .iter()
+            .map(|(key, _, default, ..)| arm_number(game, key, *default))
+            .collect();
+
+        let mut arm = punchy_engine::tuning::Transform::default();
+        arm.scale = arm_settings[1];
+        arm.offset = [-arm_settings[2], arm_settings[3], arm_settings[4]];
+        arm.pivot[1] = arm_settings[0] - 1.;
+
+        let item = tuning.item_transform(item_id, left).unwrap_or_default();
+
+let owns = (s.main_left != (p.hand == action::Hand::Off)) == left
+    || punchy_engine::policy::dual_handed(
+        &p.clip,
+        p.time,
+        s.offhand_item,
+        s.offhand_item,
+    );
+
+let weight =
+    p.previous_weight + (p.weight - p.previous_weight) * s.render_alpha;
+
+let suppress_tuning =
+    p.clip.effect_active("disable_arm_tuning", time)
+    || (p.clip.effect_active("use_keyframes_v2", time)
+        && !p.clip.effect_active("keep_arm_tuning", time));
+
+let factor = if owns && suppress_tuning {
+    1.0 - weight
+} else {
+    1.0
+};
+
+let frame = p.frame(
+    &skeleton,
+    left,
+    s.main_left,
+    s.offhand_item,
+    s.render_alpha,
+);
+
+let pose = punchy_engine::attachments::attach(
+    frame,
+    left,
+    &arm,
+    &item,
+    factor,
+    if owns { 1.0 - weight } else { 1.0 },
+    false,
+);
+
+        Some((item_id, pose.item))
+    })
+}
+
 // Called only after a successful client-side interaction, including offhand.
 pub(super) fn used(game: &Game<'_>, used_hand: Hand, success: bool) {
     if success && game.native_window() && enabled(game) {

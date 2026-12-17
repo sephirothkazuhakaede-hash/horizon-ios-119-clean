@@ -1,0 +1,90 @@
+[mod]
+id = "smooth_player_animations"
+version = "1.0.0"
+priority = 100
+
+# Built for this edition's Horizon: it lays clips over a player's body where the game poses every
+# model (`mobs::anim::setup`, pinned below).
+[compatibility]
+horizon_revision = "fdc87aecdbd116bf1e08adcd062fcbaea8c2e2ca"
+
+# In the client library, beside the game's own model animation: the authored clips (generated).
+[[module]]
+id = "clips"
+file = "crates/horizon-client/src/mobs/anim.rs"
+name = "smooth_player_animations_clips"
+source = "clips.rs"
+visibility = "pub"
+
+# In the client library: the states, the crossfades and the lean. `pub` so the game can set it.
+[[module]]
+id = "engine"
+file = "crates/horizon-client/src/mobs/anim.rs"
+name = "smooth_player_animations"
+source = "engine.rs"
+visibility = "pub"
+
+# In the game: the switches, the row and page.
+[[module]]
+id = "glue"
+file = "crates/horizon-client/src/game.rs"
+name = "smooth_player_animations_glue"
+source = "glue.rs"
+
+[[injection]]
+id = "list"
+hook = "mods"
+hook_version = 1
+kind = "HEAD"
+helper = "list.rs"
+bindings = [
+  { name = "mods", ty = "&mut Vec<crate::game::native_hooks::NativeMod>", value = "&mut *mods" },
+]
+
+[[injection]]
+id = "settings"
+hook = "settings"
+hook_version = 1
+kind = "HEAD"
+helper = "settings.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "buttons", ty = "&mut Vec<String>", value = "&mut *buttons" },
+]
+
+[[injection]]
+id = "click"
+hook = "settings_click"
+hook_version = 1
+kind = "HEAD"
+helper = "click.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "button", ty = "usize", value = "button" },
+]
+
+# Hook point: each frame, the switches go to the pose engine.
+[[injection]]
+id = "frame"
+hook = "frame"
+hook_version = 1
+kind = "HEAD"
+helper = "frame.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "elapsed", ty = "std::time::Duration", value = "elapsed" },
+]
+
+# Pinned: the game's own pose of a model is done; a player's body gets the clips laid over it.
+[[injection]]
+id = "setup"
+kind = "RETURN"
+target = "horizon_client::mobs::anim::setup"
+helper = "setup.rs"
+bindings = [
+  { name = "m", ty = "&crate::mobs::Mob", value = "m" },
+  { name = "s", ty = "&crate::mobs::anim::State", value = "s" },
+  { name = "p", ty = "&mut crate::mobs::anim::Poses", value = "&mut *p" },
+]

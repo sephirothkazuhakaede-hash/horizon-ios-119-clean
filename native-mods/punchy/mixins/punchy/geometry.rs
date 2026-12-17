@@ -311,6 +311,43 @@ pub(super) fn render(
             &mut out,
         );
     }
+
+
+    if let Some((item_id, pose)) = punchy::inspect_prop_pose(game) {
+        let stack = ItemStack::new(item_id, 1);
+
+        let context = if crate::game::punchy::authored(true) {
+            horizon_assets::item_model::DisplayContext::ThirdPersonLeftHand
+        } else {
+            horizon_assets::item_model::DisplayContext::FirstPersonLeftHand
+        };
+
+        let cit_hand = if game.settings.main_hand_left {
+            horizon_client::cit::Hand::Main
+        } else {
+            horizon_client::cit::Hand::Off
+        };
+
+        let state = game.resolve_item_in_hand(
+            &stack,
+            context,
+            None,
+            3,
+            cit_hand,
+        );
+
+        let render_id = game.rendered_item_id(&stack.item);
+
+        runs.push((out.len() as u32, render_id));
+
+        game.submit_item_world(
+            &state,
+            to_world * pose,
+            block_entity_render::vertex_light(light),
+            &mut out,
+        );
+    }
+
     // The hand has its own submit storage, which never uses improved
     // transparency (`LevelRenderer` alone calls `setUseImprovedTransparency`):
     // a held player head stays classic.
