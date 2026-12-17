@@ -979,7 +979,9 @@ impl Game<'_> {
         if mod_api::__private::setting(mod_id, key).is_some() {
             self.set_setting(mod_id, key, value);
         } else {
-            old::store(&old::folder(&Self::game_dir(), mod_id), key, value);
+            if !old::store(&old::folder(&Self::game_dir(), mod_id), key, value) {
+                log::warn!("Horizon: save failed: {}/{}/{} -> {}", Self::game_dir().display(), mod_id, key, value);
+            }
         }
     }
     /// The key the player chose for a mod's key `name`, else `default` (`key.keyboard.z`).

@@ -4122,12 +4122,12 @@ impl TouchUi {
                 let uniform = settings.layouts.iter().flatten()
                     .chain(settings.custom_buttons.iter().flat_map(|b| &b.layouts))
                     .all(|p| (p.opacity - opacity).abs() < 0.001);
-                let label = if uniform { format!("HUD · Độ hiện nút: {:.0}%", opacity * 100.) }
-                    else { "HUD · Độ hiện nút: Tùy chỉnh".to_owned() };
+                                let label = if uniform { format!("HUD · Button visibility: {:.0}%", opacity * 100.) }
+                    else { "HUD · Button visibility: Custom".to_owned() };
                 draw_toggle_row(&mut ui, body_y + HUD_OPACITY_Y, &label,
-                    "Chạm để đặt tất cả: 20 / 40 / 60 / 80 / 100%", None, None);
-                draw_toggle_row(&mut ui, body_y + HUD_MENUS_Y, "Hiện tất cả nút trong UI",
-                    "Tắt để ẩn khi mở kho đồ và menu", Some(settings.all_menus_visible()), None);
+                    "Tap to set all: 20 / 40 / 60 / 80 / 100%", None, None);
+                draw_toggle_row(&mut ui, body_y + HUD_MENUS_Y, "Show all UI buttons",
+                    "Turn off to hide when opening Inventory and Menus", Some(settings.all_menus_visible()), None);
                 // Horizon PE: the hotbar's size, drawn as the button scale's card is.
                 {
                     let y = body_y + HOTBAR_SIZE_Y;
