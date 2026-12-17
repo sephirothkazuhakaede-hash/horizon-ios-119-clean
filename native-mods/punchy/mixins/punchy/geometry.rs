@@ -143,6 +143,11 @@ pub(super) fn render(
             continue;
         };
         if hand == Hand::Off && crate::game::punchy::hide_offhand_item(game) {
+            if !game.own_invisible() {
+                let arm = to_world * crate::game::punchy::arm_pose(left, inverse_height, attack);
+                runs.push((out.len() as u32, 0));
+                game.first_person_arm(left, arm, packed, a, &mut out);
+            }
             continue;
         }
         let item_id = game.rendered_item_id(&stack.item);

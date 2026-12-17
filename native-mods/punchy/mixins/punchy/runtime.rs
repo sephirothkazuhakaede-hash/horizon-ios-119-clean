@@ -2833,7 +2833,7 @@ pub(super) fn hide_offhand_item(_game: &Game<'_>) -> bool {
             && s.offhand_item
             && s.active
                 .as_ref()
-                .is_some_and(|p| is_inspection_clip(&p.clip.name))
+                .is_some_and(|p| is_inspection_clip(&p.clip.name) && p.time < p.clip.length)
     })
 }
 
@@ -2842,7 +2842,11 @@ pub(super) fn inspect_prop_pose(game: &Game<'_>) -> Option<(&'static str, Mat4)>
         let s = cell.borrow();
         let p = s.active.as_ref()?;
 
-    if !s.enabled || !is_inspection_clip(&p.clip.name) {
+    let inspected_item = s.last_items[p.hand.index()].as_str();
+    if !s.enabled
+        || !p.clip.name.starts_with("new_inspect_pickaxe_")
+        || !inspected_item.ends_with("_pickaxe")
+    {
         return None;
     }
 
