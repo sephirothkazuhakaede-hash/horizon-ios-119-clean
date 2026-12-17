@@ -65,27 +65,32 @@ bindings = [
   { name = "button", ty = "usize", value = "button" },
 ]
 
-# Hook point: each frame, the switches go to the pose engine.
 [[injection]]
-id = "frame"
-hook = "frame"
-hook_version = 1
-kind = "HEAD"
-helper = "frame.rs"
-bindings = [
-  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-  { name = "elapsed", ty = "std::time::Duration", value = "elapsed" },
-]
-
-# Pinned: the game's own pose of a model is done; a player's body gets the clips laid over it.
-[[injection]]
-id = "setup"
-kind = "RETURN"
+id = "setup_first"
+kind = "AFTER_CALL"
 target = "horizon_client::mobs::anim::setup"
-helper = "setup.rs"
+selector = "vanilla_setup"
+require = 2
+ordinal = 0
+result = "()"
+helper = "setup_first.rs"
 bindings = [
   { name = "m", ty = "&crate::mobs::Mob", value = "m" },
   { name = "s", ty = "&crate::mobs::anim::State", value = "s" },
   { name = "p", ty = "&mut crate::mobs::anim::Poses", value = "&mut *p" },
-  { name = "value", ty = "()", value = "$value" },
+]
+
+[[injection]]
+id = "setup_second"
+kind = "AFTER_CALL"
+target = "horizon_client::mobs::anim::setup"
+selector = "vanilla_setup"
+require = 2
+ordinal = 1
+result = "()"
+helper = "setup_second.rs"
+bindings = [
+  { name = "m", ty = "&crate::mobs::Mob", value = "m" },
+  { name = "s", ty = "&crate::mobs::anim::State", value = "s" },
+  { name = "p", ty = "&mut crate::mobs::anim::Poses", value = "&mut *p" },
 ]
