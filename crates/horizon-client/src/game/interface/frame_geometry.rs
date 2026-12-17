@@ -297,10 +297,8 @@ impl Game<'_> {
                 continue;
             }
             // Visual only: keep the tick clock, held stack and interaction ray unchanged.
-            #[cfg(target_os = "ios")]
             let native_pose = render.translation != [0.; 3] || render.rotation != [0.; 3] || render.scale != 1.;
-            #[cfg(target_os = "ios")]
-            if crate::ha_launcher::HAND_MOTION.load(std::sync::atomic::Ordering::Relaxed)
+            if crate::PHONE && crate::ha_launcher::HAND_MOTION.load(std::sync::atomic::Ordering::Relaxed)
                 && !horizon_client::android_control_theme::motion::game_animations_disabled()
                 && !legacy_block && !spinning && used_hand.is_none()
                 && !native_pose
@@ -329,8 +327,9 @@ impl Game<'_> {
             let [x, y, z] = render.translation;
             let [pitch, yaw, roll] = render.rotation;
             let pose = [x, y, z, pitch, yaw, roll, render.scale];
-            #[cfg(target_os = "ios")]
-            horizon_client::mobs::cem_anim::trace_hand_pose(hand == Hand::Off, attack, inverse_height, pose, native_pose);
+            if crate::PHONE {
+                horizon_client::mobs::cem_anim::trace_hand_pose(hand == Hand::Off, attack, inverse_height, pose, native_pose);
+            }
             let to_world = if pose == [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0] {
                 to_world
             } else {
