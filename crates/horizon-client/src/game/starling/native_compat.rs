@@ -970,8 +970,11 @@ impl Game<'_> {
     /// in, its own folder as it always was (`old_mod_settings`).
     pub(in crate::game) fn native_setting(&self, mod_id: &str, key: &str) -> Option<String> {
         use horizon_client::old_mod_settings as old;
-        self.setting(mod_id, key)
-            .or_else(|| old::read(&old::folder(&Self::game_dir(), mod_id), key))
+        if mod_api::__private::setting(mod_id, key).is_some() {
+            self.setting(mod_id, key)
+        } else {
+            old::read(&old::folder(&Self::game_dir(), mod_id), key)
+        }
     }
     /// Keeps a mod's setting `key`.
     pub(in crate::game) fn native_set_setting(&self, mod_id: &str, key: &str, value: &str) {

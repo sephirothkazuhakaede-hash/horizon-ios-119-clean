@@ -1524,7 +1524,7 @@ fn arm_number(game: &Game<'_>, key: &str, default: f32) -> f32 {
 }
 
 pub(super) fn camera_distance(game: &Game<'_>, _partial: f32, distance: &mut f32) {
-    if !enabled(game) || game.camera_type.is_first_person() {
+    if cfg!(target_os = "ios") || !enabled(game) || game.camera_type.is_first_person() {
         return;
     }
     let (key, _, default, _, min, max) = CAMERA_DISTANCE;
@@ -1548,7 +1548,7 @@ pub(super) fn camera_distance(game: &Game<'_>, _partial: f32, distance: &mut f32
 }
 
 pub(super) fn camera_pose(game: &Game<'_>, yaw: &mut f32, pitch: &mut f32) {
-    if !enabled(game) || game.camera_type.is_first_person() {
+    if cfg!(target_os = "ios") || !enabled(game) || game.camera_type.is_first_person() {
         return;
     }
     let (key, _, default, _, min, max) = CAMERA_YAW;
@@ -2727,9 +2727,10 @@ pub(super) fn begin(game: &mut Game<'_>, alpha: f64) {
                         arm.pivot[1] = arm_settings[0] - 1.;
                         let item = tuning.item_transform(id, left).unwrap_or_default();
                         let suppress_tuning = animation.is_some_and(|(c, t, _)| {
-                            c.effect_active("disable_arm_tuning", t)
-                                || (c.effect_active("use_keyframes_v2", t)
-                                    && !c.effect_active("keep_arm_tuning", t))
+                            c.name != "new_inspect_pickaxe_right"
+                                && (c.effect_active("disable_arm_tuning", t)
+                                    || (c.effect_active("use_keyframes_v2", t)
+                                        && !c.effect_active("keep_arm_tuning", t)))
                         });
                         let factor = if owns && suppress_tuning { 1. - weight } else { 1. };
                         let frame=s.active.as_ref().map_or_else(
@@ -2871,9 +2872,10 @@ let weight =
     p.previous_weight + (p.weight - p.previous_weight) * s.render_alpha;
 
 let suppress_tuning =
-    p.clip.effect_active("disable_arm_tuning", time)
-    || (p.clip.effect_active("use_keyframes_v2", time)
-        && !p.clip.effect_active("keep_arm_tuning", time));
+    p.clip.name != "new_inspect_pickaxe_right"
+        && (p.clip.effect_active("disable_arm_tuning", time)
+            || (p.clip.effect_active("use_keyframes_v2", time)
+                && !p.clip.effect_active("keep_arm_tuning", time)));
 
 let factor = if owns && suppress_tuning {
     1.0 - weight

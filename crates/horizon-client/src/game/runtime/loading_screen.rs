@@ -1072,9 +1072,7 @@ impl Loading {
         } else {
             match self.audio.take() {
                 Some(mut audio) => {
-                    if options.resources != self.vanilla_root {
-                        audio.reload(&loaded.pack.source);
-                    }
+                    audio.reload(&loaded.pack.source);
                     audio
                 }
                 None => Audio::with_device(&loaded.pack.source, &self.settings.sound_device),

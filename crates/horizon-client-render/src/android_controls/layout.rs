@@ -187,10 +187,10 @@ impl JoystickMoveArea {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Self::MidBottomLeft => "Nửa dưới bên trái",
-            Self::RightSideAnywhere => "Bên phải, bỏ qua các nút",
-            Self::AbsoluteFixed => "Cố định tại vị trí đã đặt",
-            Self::FollowFinger => "Di chuyển theo ngón tay",
+            Self::MidBottomLeft => "Lower-left area",
+            Self::RightSideAnywhere => "Right side, ignore buttons",
+            Self::AbsoluteFixed => "Fixed at placed position",
+            Self::FollowFinger => "Follow finger",
         }
     }
     pub fn next(self) -> Self {
