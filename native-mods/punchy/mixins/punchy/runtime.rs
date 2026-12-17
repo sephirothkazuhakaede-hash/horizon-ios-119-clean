@@ -1523,6 +1523,10 @@ fn arm_number(game: &Game<'_>, key: &str, default: f32) -> f32 {
         .unwrap_or(default)
 }
 
+fn is_inspection_clip(name: &str) -> bool {
+    name.starts_with("new_inspect_")
+}
+
 pub(super) fn camera_distance(game: &Game<'_>, _partial: f32, distance: &mut f32) {
     if cfg!(target_os = "ios") || !enabled(game) || game.camera_type.is_first_person() {
         return;
@@ -2727,7 +2731,7 @@ pub(super) fn begin(game: &mut Game<'_>, alpha: f64) {
                         arm.pivot[1] = arm_settings[0] - 1.;
                         let item = tuning.item_transform(id, left).unwrap_or_default();
                         let suppress_tuning = animation.is_some_and(|(c, t, _)| {
-                            c.name != "new_inspect_pickaxe_right"
+                            !is_inspection_clip(&c.name)
                                 && (c.effect_active("disable_arm_tuning", t)
                                     || (c.effect_active("use_keyframes_v2", t)
                                         && !c.effect_active("keep_arm_tuning", t)))
@@ -2822,14 +2826,25 @@ pub(super) fn authored(left: bool) -> bool {
     punchy_engine::horizon_pose::authored(left).is_some()
 }
 
+pub(super) fn hide_offhand_item(_game: &Game<'_>) -> bool {
+    STATE.with(|cell| {
+        let s = cell.borrow();
+        s.enabled
+            && s.offhand_item
+            && s.active
+                .as_ref()
+                .is_some_and(|p| is_inspection_clip(&p.clip.name))
+    })
+}
+
 pub(super) fn inspect_prop_pose(game: &Game<'_>) -> Option<(&'static str, Mat4)> {
     STATE.with(|cell| {
         let s = cell.borrow();
         let p = s.active.as_ref()?;
 
-        if !s.enabled || p.clip.name != "new_inspect_pickaxe_right" {
-            return None;
-        }
+    if !s.enabled || !is_inspection_clip(&p.clip.name) {
+        return None;
+    }
 
         let time = p.time_at(s.render_alpha);
 
@@ -2872,7 +2887,7 @@ let weight =
     p.previous_weight + (p.weight - p.previous_weight) * s.render_alpha;
 
 let suppress_tuning =
-    p.clip.name != "new_inspect_pickaxe_right"
+    !is_inspection_clip(&p.clip.name)
         && (p.clip.effect_active("disable_arm_tuning", time)
             || (p.clip.effect_active("use_keyframes_v2", time)
                 && !p.clip.effect_active("keep_arm_tuning", time)));

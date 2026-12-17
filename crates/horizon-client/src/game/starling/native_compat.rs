@@ -470,7 +470,7 @@ impl Game<'_> {
         // under the mod's own key, where it reads its settings from. No click, and no asking the
         // buttons again, which would only step the number.
         if let NativeSettingValue::Range { value, step, .. } = setting.value
-            && let Some((key, ..)) = button.split_once(OLD_HINT)
+            && let Some((_, key)) = button.split_once(OLD_HINT)
         {
             let id = row.id.clone();
             let key = key.to_owned();

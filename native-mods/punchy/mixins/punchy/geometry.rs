@@ -142,6 +142,9 @@ pub(super) fn render(
             game.first_person_arm(left, m, packed, a, &mut out);
             continue;
         };
+        if hand == Hand::Off && crate::game::punchy::hide_offhand_item(game) {
+            continue;
+        }
         let item_id = game.rendered_item_id(&stack.item);
         if let Some(id) = maps::map_id(&stack) {
             use horizon_client::first_person::{MapHold, map_arm_poses, one_handed_map_pose};
