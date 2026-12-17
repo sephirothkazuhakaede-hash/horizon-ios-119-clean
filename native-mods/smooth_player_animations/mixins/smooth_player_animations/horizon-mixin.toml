@@ -87,4 +87,5 @@ bindings = [
   { name = "m", ty = "&crate::mobs::Mob", value = "m" },
   { name = "s", ty = "&crate::mobs::anim::State", value = "s" },
   { name = "p", ty = "&mut crate::mobs::anim::Poses", value = "&mut *p" },
+  { name = "value", ty = "()", value = "$value" },
 ]
