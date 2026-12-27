@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import zipfile
 
 REV = '9d0612e713645c0a356d58549328d73188e1ace4'
 HERE = Path(__file__).resolve().parent
@@ -20,10 +21,11 @@ def stage():
     dest = cache / ('engine264-' + REV[:12])
     if not dest.exists():
         with tempfile.TemporaryDirectory(dir=cache) as tmp:
-            with subprocess.Popen(git + ['archive', REV], stdout=subprocess.PIPE) as stream:
-                subprocess.run(['tar', '-xf', '-', '-C', tmp], stdin=stream.stdout, check=True)
-                if stream.wait():
-                    raise RuntimeError('Engine extraction failed')
+            archive = Path(tmp) / 'engine.zip'
+            with archive.open('wb') as output:
+                subprocess.run(git + ['archive', '--format=zip', REV], stdout=output, check=True)
+            with zipfile.ZipFile(archive) as source:
+                source.extractall(tmp)
             Path(tmp).rename(dest)
     pins = json.loads((dest / 'research-lock.json').read_text())['minecraft']
     if (pins['version'], pins['manifest_sha1']) != ('26.4', 'f28593f100192e4ff35c66734d29aad86fc7afd8'):
