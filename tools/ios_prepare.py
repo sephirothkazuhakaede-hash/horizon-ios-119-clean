@@ -111,6 +111,8 @@ def main():
     parser.add_argument('--java-home', type=Path, help='A JDK of the pinned version')
     parser.add_argument('--minecraft', type=Path,
                         help='Where the official files go (kept between runs: each is checked again)')
+    parser.add_argument('--pin-root', type=Path, default=ROOT,
+                        help='Folder containing research-lock.json for the selected engine')
     parser.add_argument('--work', type=Path,
                         help='A folder on a case-sensitive volume for the preparation')
     args = parser.parse_args()
@@ -123,14 +125,15 @@ def main():
         return
     if not (args.java_home and args.minecraft and args.work):
         parser.error('--java-home, --minecraft and --work are needed unless --art-only')
-    version = lab.pinned_version()
+    pin_root = args.pin_root.resolve()
+    version = json.loads((pin_root / 'research-lock.json').read_text())['minecraft']['version']
     work = args.work.resolve()
     minecraft = args.minecraft.resolve()
     resources = work / 'resources'
     assembled = work / 'assembled'
     work.mkdir(parents=True, exist_ok=True)
 
-    server = download_game(version, minecraft)
+    server = download_game(version, minecraft, pin_root=pin_root)
 
     environment = dict(os.environ, JAVA_HOME=str(args.java_home.resolve()))
     isolated = Path(tempfile.mkdtemp(prefix='prepare-', dir=work))

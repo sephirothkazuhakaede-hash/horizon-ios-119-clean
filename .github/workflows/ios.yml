@@ -97,7 +97,7 @@ concurrency:
   # builds once stopped each other.) A direct dispatch with mods gets a group of its own by run id:
   # the mods list makes the composed group too long to start.
   group: ${{ inputs.edition == 'experimental-26.4' && format('engine264-{0}', github.run_id) || github.workflow == 'ios' && (inputs.mods && format('ios-direct-{0}', github.run_id) || format('ios-{0}-{1}-{2}', github.ref, inputs.mods, inputs.catalog_mods)) || format('ios-called-{0}', github.run_id) }}
-  cancel-in-progress: ${{ github.workflow == 'ios' }}
+  cancel-in-progress: false
 env:
   HORIZON_TELEMETRY_URL: "off"
   # Release with fewer codegen passes: the release profile's single unit and LTO cost minutes.
@@ -399,7 +399,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           path: .local/ios-cache/minecraft
-          key: ios-minecraft-${{ hashFiles('research-lock.json') }}
+          key: ios-minecraft-26.4-${{ hashFiles('research-lock-26.4/research-lock.json') }}
       - name: Prepare the game files and prove the phone lays them out the same
         if: ${{ !cancelled() }}
         run: |
@@ -409,6 +409,7 @@ jobs:
             "$RUNNER_TEMP/prep.sparseimage" > /dev/null
           hdiutil attach "$RUNNER_TEMP/prep.sparseimage" > /dev/null
           python3 tools/ios_prepare.py --java-home "$JAVA_HOME" \
+            --pin-root research-lock-26.4 \
             --minecraft .local/ios-cache/minecraft --work /Volumes/StarlingPrep/work
       - name: Bundle it
         env:
