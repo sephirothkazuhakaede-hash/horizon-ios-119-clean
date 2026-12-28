@@ -1,7 +1,7 @@
 {
   "minecraft": {
-    "version": "26.3",
-    "manifest_sha1": "11f1aefe473eefba0af62e3286c33b692807b2eb",
+    "version": "26.4",
+    "manifest_sha1": "f28593f100192e4ff35c66734d29aad86fc7afd8",
     "accepted_manifest_sha1": [
       "4fe1aa1ef8da1cb95c5bad1fb98890ca56dd8ca3",
       "702fe59163c6ee6578607daa85811d9bc9c7cc40",
@@ -20,8 +20,8 @@
       "e99f9973047785b5a9d52eaf72020b97545053c9"
     ],
     "accepted_asset_index_note": "The asset indexes (id 34) of those republished version JSONs: a launcher keeps one 34.json, the last it downloaded, whichever version JSON it reads.",
-    "client_sha1": "e877b6a07acd633fb3bb475002175cec036e7b87",
-    "server_sha1": "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c",
+    "client_sha1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
+    "server_sha1": "61082a6d523bb729ae1e775a0c3c74bdee576c27",
     "java_major": 25
   },
   "vineflower": {
