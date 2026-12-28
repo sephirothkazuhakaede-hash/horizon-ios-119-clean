@@ -411,6 +411,14 @@ jobs:
           python3 tools/ios_prepare.py --java-home "$JAVA_HOME" \
             --pin-root research-lock-26.4 \
             --minecraft .local/ios-cache/minecraft --work /Volumes/StarlingPrep/work
+      - name: Preserve Java exporter diagnostics
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-preparation-export-log
+          path: /Volumes/StarlingPrep/work/resources/export.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Bundle it
         env:
           OLDER_MODS: ${{ inputs.older_mods }}
