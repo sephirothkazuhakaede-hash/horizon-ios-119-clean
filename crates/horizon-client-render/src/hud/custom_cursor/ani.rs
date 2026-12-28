@@ -18,7 +18,7 @@ fn icon(data: &[u8]) -> Option<RgbaImage> {
     if !matches!(data.get(..4)?, [0, 0, 1 | 2, 0]) { return None; }
     let n = usize::from(u16::from_le_bytes(data.get(4..6)?.try_into().ok()?));
     let dim = |b: u8| if b == 0 { 256usize } else { usize::from(b) };
-    let entry = data.get(6..6 + n * 16)?.chunks_exact(16)
+    let entry = data.get(6..6 + n * 16)?.as_chunks::<16>().0.iter()
         .max_by_key(|e| dim(e[0]) * dim(e[1]))?;
     let (w, h) = (dim(entry[0]), dim(entry[1]));
     let body = data.get(word(entry, 12)?..)?.get(..word(entry, 8)?)?;
